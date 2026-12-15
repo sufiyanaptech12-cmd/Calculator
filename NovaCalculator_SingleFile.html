@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1b">
+<title>Nova Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#090d1b;--panel:rgba(20,27,48,.86);--text:#f4f7ff;--muted:#8590ad;--key-a:#252d46;--key-b:#1a2238}
+*{margin:0;padding:0;box-sizing:border-box}
+body{min-height:100vh;display:flex;justify-content:center;align-items:center;overflow-x:hidden;padding:24px 15px;color:var(--text);background:radial-gradient(ellipse at 15% 15%,rgba(91,60,180,.2),transparent 38%),radial-gradient(ellipse at 85% 85%,rgba(27,173,183,.13),transparent 38%),var(--bg);font-family:'DM Sans',Arial,sans-serif}
+.ambient{position:fixed;width:260px;height:260px;border-radius:50%;filter:blur(85px);opacity:.32;pointer-events:none;animation:float 9s ease-in-out infinite alternate}
+.ambient-one{top:7%;left:7%;background:#7546ef}.ambient-two{right:7%;bottom:5%;background:#12b9b0;animation-delay:-4s}
+.calculator{position:relative;z-index:1;width:100%;max-width:400px;padding:26px;border:1px solid rgba(172,184,255,.16);border-radius:30px;background:var(--panel);box-shadow:0 30px 90px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(22px);animation:appear .75s cubic-bezier(.2,.8,.2,1) both;transition:.35s}
+.header{display:flex;align-items:center;gap:13px;margin-bottom:23px}
+.brand-mark{display:grid;place-items:center;width:46px;height:46px;border-radius:15px;color:white;font-size:25px;background:linear-gradient(135deg,#9b70ff,#5b42d8);box-shadow:0 8px 25px rgba(126,87,255,.35);animation:starGlow 3s ease-in-out infinite}
+.eyebrow{color:#32d6cf;font-size:9px;font-weight:800;letter-spacing:2.5px;margin-bottom:3px}
+h1{font:700 21px 'Space Grotesk',sans-serif;letter-spacing:-.7px}h1 span{color:#a995ff}
+.icon-button{margin-left:auto;width:39px;height:39px;border:1px solid rgba(168,181,225,.15);border-radius:13px;color:#d7d0ff;background:rgba(255,255,255,.05);font-size:20px;cursor:pointer;transition:.25s}
+.icon-button:hover{transform:rotate(25deg) scale(1.08);background:rgba(139,92,246,.2)}
+.display{min-height:145px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 18px 13px;margin-bottom:18px;border:1px solid rgba(157,174,224,.1);border-radius:20px;background:linear-gradient(145deg,rgba(7,12,27,.96),rgba(17,23,42,.92));box-shadow:inset 0 5px 20px rgba(0,0,0,.18);overflow:hidden}
+.display-top{display:flex;justify-content:space-between;color:#66718e;font-size:9px;font-weight:800;letter-spacing:1.8px}
+.mode{color:#8d7bdb}.mode i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:#45e5a0;box-shadow:0 0 8px #45e5a0}
+#previous{min-height:22px;margin-top:10px;color:#8490ad;text-align:right;font-size:13px;overflow-wrap:anywhere}
+#result{width:100%;margin-top:2px;border:0;outline:0;color:#fff;background:transparent;text-align:right;font:600 clamp(31px,8vw,39px) 'Space Grotesk',sans-serif;letter-spacing:-1.5px}
+#result.pop{animation:resultPop .24s ease}
+.display-actions{display:flex;align-items:center;justify-content:space-between;margin-top:5px;color:#65718c;font-size:10px}
+.copy-button{padding:5px 8px;border:1px solid rgba(139,92,246,.25);border-radius:7px;color:#b7a6ff;background:rgba(139,92,246,.09);font-size:9px;font-weight:800;letter-spacing:1px;cursor:pointer;transition:.2s}
+.copy-button:hover{background:rgba(139,92,246,.23);transform:translateY(-1px)}
+.buttons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.buttons button{position:relative;min-width:0;height:63px;overflow:hidden;border:1px solid rgba(168,181,225,.08);border-radius:17px;color:#e9edfb;background:linear-gradient(145deg,var(--key-a),var(--key-b));box-shadow:0 5px 12px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.045);font:600 20px 'DM Sans',sans-serif;cursor:pointer;transition:transform .16s ease,background .2s ease,box-shadow .2s ease,border-color .2s ease;-webkit-tap-highlight-color:transparent}
+.buttons button:hover{transform:translateY(-3px);border-color:rgba(174,155,255,.35);background:linear-gradient(145deg,#343e60,#252f4b);box-shadow:0 9px 20px rgba(0,0,0,.24)}
+.buttons button:active,.buttons button.pressed{transform:scale(.92);filter:brightness(1.35)}
+.buttons button.key-pop{animation:keyPop .22s ease}
+.special{color:#ff9cae!important;background:linear-gradient(145deg,#482b46,#34243c)!important}
+.operator{color:#7fe7e1!important;background:linear-gradient(145deg,#173f52,#1a3048)!important}
+.equal{color:white!important;border-color:rgba(255,255,255,.15)!important;background:linear-gradient(135deg,#8e65f6,#6245d6)!important;box-shadow:0 8px 22px rgba(112,78,226,.28)!important}
+.equal:hover{background:linear-gradient(135deg,#a17cff,#7659ed)!important}
+.ripple{position:absolute;border-radius:50%;transform:scale(0);background:rgba(255,255,255,.28);animation:ripple .55s linear;pointer-events:none}
+.history-section{margin-top:15px;border-top:1px solid rgba(140,154,194,.12)}
+.history-toggle{width:100%;display:flex;justify-content:space-between;padding:13px 2px 8px;border:0;color:#9ca8c4;background:transparent;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+#historyArrow{color:#a995ff;font-size:15px}
+.history-list{display:grid;gap:7px;max-height:145px;overflow-y:auto;padding:3px 2px 4px}
+.history-empty{padding:10px;color:#65718c;text-align:center;font-size:11px}
+.history-item{display:flex;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid rgba(150,164,210,.08);border-radius:10px;background:rgba(255,255,255,.035);font-size:11px;cursor:pointer}
+.history-item span{color:#8995b0;overflow-wrap:anywhere}.history-item strong{color:#b9a9ff;white-space:nowrap}
+.footer{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:17px;color:#626e8b;font-size:8px;font-weight:700;letter-spacing:1.5px}
+.footer-line{width:22px;height:1px;background:rgba(130,145,184,.25)}
+.toast{position:fixed;z-index:5;left:50%;bottom:25px;padding:10px 16px;border:1px solid rgba(180,165,255,.25);border-radius:12px;color:#eeeaff;background:rgba(26,29,51,.95);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:12px;opacity:0;transform:translate(-50%,15px);pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.light{--bg:#e9edfa;--panel:rgba(255,255,255,.86);--key-a:#edf0ff;--key-b:#dfe5f8;background:radial-gradient(ellipse at 15% 15%,#d9d0ff,transparent 40%),radial-gradient(ellipse at 85% 85%,#c8f2ef,transparent 40%),#e9edfa}
+body.light .calculator{border-color:rgba(80,94,140,.18);box-shadow:0 25px 70px rgba(70,80,130,.2)}body.light h1{color:#1a2340}body.light .buttons button{color:#26304e}body.light .history-item{background:rgba(60,75,120,.06)}
+@keyframes appear{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes float{from{transform:translate(0,0) scale(1)}to{transform:translate(35px,-25px) scale(1.15)}}
+@keyframes ripple{to{transform:scale(4);opacity:0}}
+@keyframes keyPop{0%{transform:scale(1)}45%{transform:scale(.91)}100%{transform:scale(1)}}
+@keyframes resultPop{0%{opacity:.45;transform:translateY(5px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes starGlow{0%,100%{box-shadow:0 8px 25px rgba(126,87,255,.28)}50%{box-shadow:0 8px 32px rgba(126,87,255,.62)}}
+@media(max-width:420px){.calculator{padding:21px;border-radius:25px}.buttons{gap:9px}.buttons button{height:59px;border-radius:15px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+<main class="calculator">
+<header class="header"><div class="brand-mark">✦</div><div><p class="eyebrow">SMART TOOL</p><h1>Nova <span>Calculator</span></h1></div><button class="icon-button" id="themeToggle" title="Toggle theme">☼</button></header>
+<section class="display"><div class="display-top"><span>RESULT</span><span class="mode"><i></i> STANDARD</span></div><div id="previous"></div><input id="result" value="0" readonly aria-label="Current result"><div class="display-actions"><span id="status">Ready to calculate</span><button id="copyResult" class="copy-button">COPY</button></div></section>
+<section class="buttons" aria-label="Calculator buttons">
+<button class="special" data-action="clear">AC</button><button class="special" data-action="delete">DEL</button><button class="operator" data-value="%">%</button><button class="operator" data-value="/">÷</button>
+<button data-value="7">7</button><button data-value="8">8</button><button data-value="9">9</button><button class="operator" data-value="*">×</button>
+<button data-value="4">4</button><button data-value="5">5</button><button data-value="6">6</button><button class="operator" data-value="-">−</button>
+<button data-value="1">1</button><button data-value="2">2</button><button data-value="3">3</button><button class="operator" data-value="+">+</button>
+<button data-action="sign">+/−</button><button data-value="0">0</button><button data-value=".">.</button><button class="equal" data-action="calculate">=</button>
+</section>
+<section class="history-section"><button class="history-toggle" id="historyToggle"><span>◷ &nbsp; Recent calculations</span><span id="historyArrow">＋</span></button><div class="history-list" id="historyList" hidden><div class="history-empty">Your calculations will appear here.</div></div></section>
+<footer class="footer"><span class="footer-line"></span><span>DESIGNED FOR EVERYDAY MATH</span><span class="footer-line"></span></footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const result=document.getElementById("result"),previous=document.getElementById("previous"),statusText=document.getElementById("status"),toast=document.getElementById("toast"),historyList=document.getElementById("historyList");
+let expression="",finished=false,history=[];
+function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>toast.classList.remove("show"),1600)}
+function updateDisplay(animate=true){result.value=expression||"0";if(animate){result.classList.remove("pop");void result.offsetWidth;result.classList.add("pop")}statusText.textContent=finished?"Calculation complete":"Ready to calculate"}
+function addValue(value){if(finished){if(!"+-*/%".includes(value)){expression="";previous.textContent=""}finished=false}const last=expression.slice(-1);if("+-*/%".includes(value)){if(!expression&&value!=="-")return;if("+-*/%".includes(last))expression=expression.slice(0,-1)}if(value==="."){const current=expression.split(/[+\\-*/%]/).pop();if(current.includes("."))return;if(!current)value="0."}expression+=value;updateDisplay()}
+function calculate(){if(!expression)return;try{if(!/^[0-9+\\-*/%.()\\s]+$/.test(expression))throw Error("Invalid");const answer=Function('"use strict";return ('+expression+')')();if(!Number.isFinite(answer))throw Error("Invalid");const old=expression,formatted=String(Number(answer.toPrecision(12)));previous.textContent=old+" =";expression=formatted;finished=true;history.unshift({expression:old,answer:formatted});history=history.slice(0,8);renderHistory();updateDisplay();statusText.textContent="Calculation complete"}catch(e){result.value="Error";expression="";finished=true;statusText.textContent="Invalid calculation";showToast("Please check your calculation")}}
+function clearAll(){expression="";previous.textContent="";finished=false;updateDisplay();statusText.textContent="Cleared"}
+function deleteLast(){if(finished){clearAll();return}expression=expression.slice(0,-1);updateDisplay()}
+function changeSign(){if(!expression)return;if(finished){expression=String(-Number(expression));finished=false;updateDisplay();return}const match=expression.match(/(\\d*\\.?\\d+)$/);if(match){const number=match[0],start=expression.length-number.length;expression=expression[start-1]==="-"?expression.slice(0,start-1)+number:expression.slice(0,start)+"-"+number;updateDisplay()}}
+function renderHistory(){if(!history.length){historyList.innerHTML='<div class="history-empty">Your calculations will appear here.</div>';return}historyList.innerHTML="";history.forEach(item=>{const row=document.createElement("div");row.className="history-item";const eq=document.createElement("span"),ans=document.createElement("strong");eq.textContent=item.expression;ans.textContent=item.answer;row.append(eq,ans);row.addEventListener("click",()=>{expression=item.answer;finished=true;previous.textContent=item.expression+" =";updateDisplay();showToast("Result restored")});historyList.appendChild(row)})}
+function addRipple(button,x,y){const rect=button.getBoundingClientRect(),ripple=document.createElement("span"),size=Math.max(rect.width,rect.height);ripple.className="ripple";ripple.style.width=ripple.style.height=size+"px";ripple.style.left=(x-rect.left-size/2)+"px";ripple.style.top=(y-rect.top-size/2)+"px";button.appendChild(ripple);ripple.addEventListener("animationend",()=>ripple.remove());button.classList.remove("key-pop");void button.offsetWidth;button.classList.add("key-pop")}
+document.querySelector(".buttons").addEventListener("click",e=>{const button=e.target.closest("button");if(!button)return;addRipple(button,e.clientX||button.getBoundingClientRect().left+button.offsetWidth/2,e.clientY||button.getBoundingClientRect().top+button.offsetHeight/2);const value=button.dataset.value,action=button.dataset.action;if(value!==undefined)addValue(value);if(action==="clear")clearAll();if(action==="delete")deleteLast();if(action==="calculate")calculate();if(action==="sign")changeSign()});
+document.addEventListener("keydown",e=>{if(/^[0-9.]$/.test(e.key))addValue(e.key);else if("+-*/%".includes(e.key))addValue(e.key);else if(e.key==="Enter"||e.key==="="){e.preventDefault();calculate()}else if(e.key==="Backspace")deleteLast();else if(e.key==="Escape")clearAll()});
+document.getElementById("copyResult").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(result.value);showToast("Result copied!")}catch{showToast("Clipboard not available in this browser")}});
+document.getElementById("historyToggle").addEventListener("click",()=>{const opening=historyList.hidden;historyList.hidden=!opening;document.getElementById("historyArrow").textContent=opening?"−":"＋"});
+document.getElementById("themeToggle").addEventListener("click",()=>{document.body.classList.toggle("light");showToast(document.body.classList.contains("light")?"Light theme enabled":"Dark theme enabled")});
+updateDisplay(false);renderHistory();
+</script>
+</body>
+</html>
