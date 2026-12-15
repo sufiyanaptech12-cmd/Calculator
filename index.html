@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090d1b">
+    <title>Nova Calculator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <main class="calculator" id="calculator">
+        <header class="header">
+            <div class="brand-mark">✦</div>
+            <div class="brand-copy">
+                <p class="eyebrow">SMART TOOL</p>
+                <h1>Nova <span>Calculator</span></h1>
+            </div>
+            <button class="icon-button theme-toggle" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">☼</button>
+        </header>
+
+        <section class="display">
+            <div class="display-top">
+                <span>RESULT</span>
+                <span class="mode"><i></i> STANDARD</span>
+            </div>
+            <div id="previous" aria-live="polite"></div>
+            <input type="text" id="result" value="0" readonly aria-label="Current result">
+            <div class="display-actions">
+                <span id="status">Ready to calculate</span>
+                <button id="copyResult" class="copy-button" type="button">COPY</button>
+            </div>
+        </section>
+
+        <section class="buttons" aria-label="Calculator buttons">
+            <button class="special" data-action="clear">AC</button>
+            <button class="special" data-action="delete">DEL</button>
+            <button class="operator" data-value="%">%</button>
+            <button class="operator" data-value="/">÷</button>
+            <button data-value="7">7</button>
+            <button data-value="8">8</button>
+            <button data-value="9">9</button>
+            <button class="operator" data-value="*">×</button>
+            <button data-value="4">4</button>
+            <button data-value="5">5</button>
+            <button data-value="6">6</button>
+            <button class="operator" data-value="-">−</button>
+            <button data-value="1">1</button>
+            <button data-value="2">2</button>
+            <button data-value="3">3</button>
+            <button class="operator" data-value="+">+</button>
+            <button data-action="sign">+/−</button>
+            <button data-value="0">0</button>
+            <button data-value=".">.</button>
+            <button class="equal" data-action="calculate">=</button>
+        </section>
+
+        <section class="history-section">
+            <button class="history-toggle" id="historyToggle" type="button">
+                <span>◷ &nbsp; Recent calculations</span>
+                <span id="historyArrow">＋</span>
+            </button>
+            <div class="history-list" id="historyList" hidden>
+                <div class="history-empty">Your calculations will appear here.</div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <span class="footer-line"></span>
+            <span>DESIGNED FOR EVERYDAY MATH</span>
+            <span class="footer-line"></span>
+        </footer>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="js/script.js"></script>
+</body>
+</html>
